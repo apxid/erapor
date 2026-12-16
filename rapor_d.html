@@ -87,6 +87,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 
 /* STAT CARDS */
 .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat-empty{grid-column:1/-1;text-align:center;padding:28px 16px;background:var(--card);border-radius:var(--radius);color:var(--muted);font-size:.9rem;line-height:1.6;box-shadow:var(--shadow)}
 .stat-card{
   background:var(--card);border-radius:var(--radius);padding:16px;
   box-shadow:var(--shadow);position:relative;overflow:hidden;
@@ -492,6 +493,36 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 .ld-status{margin-top:12px;display:none;background:#fafbff;border-radius:9px;padding:9px 11px;text-align:left}
 @media(max-width:420px){.ld-modal-card{padding:16px}.ld-modal-card h3{font-size:1.15rem}.ld-tab{font-size:.72rem;padding:8px 4px}}
 
+/* PIN GATE */
+.pin-gate{position:fixed;inset:0;z-index:10050;background:linear-gradient(135deg,#6C5CE7,#a29bfe);display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .3s}
+.pin-gate.hidden{opacity:0;pointer-events:none}
+.pin-card{background:#fff;border-radius:24px;padding:26px 22px;width:100%;max-width:320px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.pin-logo{font-size:2.6rem;margin-bottom:6px}
+.pin-card h2{font-size:1.2rem;margin:0 0 4px;color:var(--ink)}
+.pin-sub{font-size:.78rem;color:var(--muted);margin:0 0 16px}
+.pin-dots{display:flex;gap:12px;justify-content:center;margin-bottom:8px}
+.pin-dots span{width:14px;height:14px;border-radius:50%;border:2px solid var(--primary);background:transparent;transition:.15s}
+.pin-dots span.filled{background:var(--primary);transform:scale(1.1)}
+.pin-error{font-size:.74rem;color:#FF6B6B;min-height:18px;margin-bottom:6px}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.pin-key{background:#f7f7ff;border:none;border-radius:14px;padding:14px 0;font-size:1.2rem;font-weight:700;color:var(--ink);cursor:pointer;transition:.12s;user-select:none;-webkit-tap-highlight-color:transparent}
+.pin-key:hover{background:#eef0ff}
+.pin-key:active{transform:scale(.95);background:var(--primary);color:#fff}
+.pin-key.pin-blank{visibility:hidden}
+.pin-key.pin-del{font-size:1.1rem;color:var(--muted)}
+.pin-hint{font-size:.68rem;color:var(--muted)}
+.pin-card.shake{animation:pin-shake .42s}
+@keyframes pin-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+
+/* EMPTY STATE */
+.empty-state{position:fixed;inset:0;z-index:9000;background:rgba(45,52,72,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px}
+.empty-state.hidden{display:none}
+.empty-card{background:#fff;border-radius:20px;padding:28px 22px;width:100%;max-width:380px;text-align:center;box-shadow:0 16px 50px rgba(0,0,0,.2);animation:popIn .25s ease}
+.empty-ico{font-size:2.6rem;margin-bottom:8px}
+.empty-card h2{font-size:1.2rem;margin:0 0 8px;color:var(--ink)}
+.empty-card p{font-size:.85rem;line-height:1.6;color:var(--muted);margin:0 0 18px}
+@media(max-width:380px){.pin-card{padding:20px 16px}.pin-key{padding:12px 0;font-size:1.1rem}}
+
 @media(max-width:420px){
   .rapor-summary{gap:6px;padding:8px}
   .rs-item{min-width:52px;padding:2px 6px}
@@ -504,6 +535,43 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 </style>
 </head>
 <body>
+
+<!-- PIN GATE (default PIN 1212) -->
+<div id="pinGate" class="pin-gate">
+  <div class="pin-card" id="pinCard">
+    <div class="pin-logo">🔒</div>
+    <h2>Asisten Wali Kelas</h2>
+    <p class="pin-sub">Masukkan PIN untuk mengakses aplikasi</p>
+    <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
+    <div class="pin-error" id="pinError">&nbsp;</div>
+    <div class="pin-pad" id="pinPad">
+      <button class="pin-key" data-k="1">1</button>
+      <button class="pin-key" data-k="2">2</button>
+      <button class="pin-key" data-k="3">3</button>
+      <button class="pin-key" data-k="4">4</button>
+      <button class="pin-key" data-k="5">5</button>
+      <button class="pin-key" data-k="6">6</button>
+      <button class="pin-key" data-k="7">7</button>
+      <button class="pin-key" data-k="8">8</button>
+      <button class="pin-key" data-k="9">9</button>
+      <button class="pin-key pin-blank" disabled tabindex="-1"></button>
+      <button class="pin-key" data-k="0">0</button>
+      <button class="pin-key pin-del" data-k="del">⌫</button>
+    </div>
+    <div class="pin-hint">PIN default: <b>1212</b> &middot; dapat diubah di menu Info</div>
+  </div>
+</div>
+
+<!-- EMPTY STATE (belum ada data — muncul setelah PIN jika belum Load Data) -->
+<div id="emptyState" class="empty-state hidden">
+  <div class="empty-card">
+    <div class="empty-ico">📂</div>
+    <h2>Muat Data Excel</h2>
+    <p>Belum ada data siswa yang dimuat. Silakan unggah file <b>Leger Nilai</b> dan <b>Nilai Kokurikuler</b> (.xlsx) untuk mulai menganalisis rapor.</p>
+    <button class="btn btn-primary" onclick="openLoadDataModal()">📤 Muat Data Excel</button>
+  </div>
+</div>
+
 <header class="app-header">
   <div class="header-inner">
     <span class="header-badge"><span class="dot"></span> ASISTEN WALI KELAS • TP 2026/2027</span>
@@ -635,7 +703,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}
       <div style="font-size:.85rem;line-height:1.7;color:var(--ink)">
         <p>• Total terdaftar: <b id="abEnrolled">32</b> siswa.</p>
         <p>• Aktif dianalisis: <b id="abActive">30</b> siswa<span id="abHidden"></span>.</p>
-        <p>• Mata pelajaran dianalisis: 10 mapel aktif (Prakarya tidak memiliki data nilai).</p>
+        <p>• Mata pelajaran dianalisis: <b id="abSubjCount">—</b> mapel aktif (mapel tanpa nilai otomatis disembunyikan).</p>
         <p>• Kokurikuler: Perjalanan Belajar Generasi Merdeka — 5 dimensi Profil Pelajar Pancasila (Kewargaan, Kreativitas, Kolaborasi, Komunikasi, Kesehatan) dengan skala Berkembang/Cakap/Mahir.</p>
         <p>• Peringkat dihitung berdasarkan rata-rata nilai semua mata pelajaran. Siswa dengan rata-rata sama memperoleh peringkat yang sama.</p>
         <p>• Catatan Wali Kelas e-Rapor menggunakan kode A–L berdasarkan peringkat, ditambah ringkasan kokurikuler, maksimal 300 karakter.</p>
@@ -645,6 +713,14 @@ main{max-width:1100px;margin:0 auto;padding:16px}
       <h3>🔢 Kode Catatan A–L (berdasarkan peringkat)</h3>
       <div class="desc">Setiap siswa memperoleh kode catatan sesuai rentang peringkatnya.</div>
       <div id="codeLegend" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:.78rem"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>🔐 Keamanan</h3>
+      <div class="desc">Aplikasi terkunci dengan PIN saat dibuka. PIN default <b>1212</b> — segera ganti untuk keamanan.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn btn-primary" onclick="changePin()">🔑 Ganti PIN</button>
+        <button class="btn btn-secondary" onclick="lockApp()">🔒 Kunci Aplikasi</button>
+      </div>
     </div>
   </section>
 </main>
@@ -720,12 +796,12 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 </nav>
 
 <script>
-/* ============ DATA INJECTED HERE (default/embedded) ============ */
-let DATA = {"meta":{"sekolah":"SMPN 1 MOGA","kelas":"9I","tahun":"2026/2027","semester":"Ganjil"},"kokurikuler_meta":{"kegiatan":"Perjalanan Belajar Generasi Merdeka","tujuan":"Menumbuhkan semangat kebangsaan, kebugaran jasmani dan kompetensi peserta didik melalui pembelajaran kolaboratif lintas mata pelajaran.","dims":[{"key":"kewargaan","name":"Kewargaan Nasional"},{"key":"kreativitas","name":"Karya (Kreativitas)"},{"key":"kolaborasi","name":"Kerja Sama (Kolaborasi)"},{"key":"komunikasi","name":"Berbicara (Komunikasi)"},{"key":"kesehatan","name":"Kebugaran & Kesehatan"}],"scale":[{"value":1,"label":"Berkembang"},{"value":2,"label":"Cakap"},{"value":3,"label":"Mahir"}]},"subjects":[{"code":"PAIDBP","name":"Pendidikan Agama Islam dan Budi Pekerti"},{"code":"PP","name":"Pendidikan Pancasila"},{"code":"BIND","name":"Bahasa Indonesia"},{"code":"MTK","name":"Matematika"},{"code":"IPA","name":"Ilmu Pengetahuan Alam"},{"code":"IPS","name":"Ilmu Pengetahuan Sosial"},{"code":"BING","name":"Bahasa Inggris"},{"code":"PJOK","name":"Pendidikan Jasmani, Olahraga, dan Kesehatan"},{"code":"INFO","name":"Informatika"},{"code":"PRAK","name":"Prakarya"},{"code":"MLBD","name":"Muatan Lokal Bahasa Daerah"}],"active_subjects":["PAIDBP","PP","BIND","MTK","IPA","IPS","BING","PJOK","INFO","MLBD"],"class_avg":{"PAIDBP":91.3,"PP":88.17,"BIND":86.43,"MTK":78.13,"IPA":82.87,"IPS":88.27,"BING":83.3,"PJOK":83.87,"INFO":88.43,"PRAK":null,"MLBD":84.17},"class_overall_avg":85.49,"total_active_students":30,"total_enrolled":32,"students":[{"no":1,"nama":"AFIKA KHALDATU RIZQINA","nisn":"0117493411","nis":"12061","grades":{"PAIDBP":95,"PP":90,"BIND":90,"MTK":80,"IPA":86,"IPS":90,"BING":85,"PJOK":88,"INFO":92,"PRAK":null,"MLBD":90},"attendance":{"sakit":3,"izin":3,"alpa":0},"ekstra":{"Futsal":null,"SASPAMO":"SB","Paduan Suara":"B","Pramuka":"SB"},"active":true,"avg":88.6,"subject_count":10,"rank":6,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":2,"kreativitas":3,"kolaborasi":3,"komunikasi":3,"kesehatan":3}},{"no":2,"nama":"AGUS RAMA DANI","nisn":"0105695063","nis":"12010","grades":{"PAIDBP":92,"PP":86,"BIND":81,"MTK":75,"IPA":78,"IPS":88,"BING":81,"PJOK":82,"INFO":88,"PRAK":null,"MLBD":80},"attendance":{"sakit":0,"izin":0,"alpa":2},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":83.1,"subject_count":10,"rank":23,"rank_count":2,"total_students":30,"kokurikuler":{"kewargaan":1,"kreativitas":3,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":3,"nama":"AHMAD ADLIMU SYA'NI","nisn":"0112981669","nis":"12034","grades":{"PAIDBP":91,"PP":86,"BIND":82,"MTK":75,"IPA":79,"IPS":90,"BING":82,"PJOK":86,"INFO":87,"PRAK":null,"MLBD":85},"attendance":{"sakit":2,"izin":0,"alpa":0},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":84.3,"subject_count":10,"rank":18,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":1,"kreativitas":2,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":4,"nama":"AHMAD ZIDNI ALMADANI","nisn":"0124962614","nis":"12012","grades":{"PAIDBP":88,"PP":86,"BIND":81,"MTK":75,"IPA":78,"IPS":86,"BING":79,"PJOK":80,"INFO":88,"PRAK":null,"MLBD":84},"attendance":{"sakit":1,"izin":1,"alpa":10},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":82.5,"subject_count":10,"rank":27,"rank_count":2,"total_students":30,"kokurikuler":{"kewargaan":1,"kreativitas":2,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":5,"nama":"ANANDA RADITYA PUTRA","nisn":"0101081420","nis":"12023","grades":{"PAIDBP":null,"PP":null,"BIND":null,"MTK":null,"IPA":null,"IPS":null,"BING":null,"PJOK":null,"INFO":null,"PRAK":null,"MLBD":null},"attendance":{"sakit":0,"izin":0,"alpa":0},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":null},"active":false,"avg":null,"subject_count":0,"rank":null,"rank_count":0,"total_students":30,"kokurikuler":{"kewargaan":1,"kreativitas":3,"kolaborasi":2,"komunikasi":1,"kesehatan":2}},{"no":6,"nama":"ARIFATUL MAULIA","nisn":"0128513383","nis":"12065","grades":{"PAIDBP":91,"PP":89,"BIND":87,"MTK":82,"IPA":87,"IPS":92,"BING":89,"PJOK":89,"INFO":89,"PRAK":null,"MLBD":86},"attendance":{"sakit":1,"izin":2,"alpa":1},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":88.1,"subject_count":10,"rank":7,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":2,"kreativitas":2,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":7,"nama":"ASSYAHLA RUMEENA PRIYANTO PUTRI","nisn":"0128741031","nis":"12046","grades":{"PAIDBP":96,"PP":90,"BIND":92,"MTK":82,"IPA":90,"IPS":89,"BING":90,"PJOK":89,"INFO":89,"PRAK":null,"MLBD":90},"attendance":{"sakit":3,"izin":0,"alpa":2},"ekstra":{"Futsal":null,"SASPAMO":"SB","Paduan Suara":null,"Pramuka":"SB"},"active":true,"avg":89.7,"subject_count":10,"rank":3,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":3,"kreativitas":3,"kolaborasi":3,"komunikasi":3,"kesehatan":3}},{"no":8,"nama":"AYU DINDA KINARA","nisn":"0113960249","nis":"12017","grades":{"PAIDBP":91,"PP":90,"BIND":90,"MTK":81,"IPA":82,"IPS":93,"BING":86,"PJOK":84,"INFO":88,"PRAK":null,"MLBD":86},"attendance":{"sakit":0,"izin":1,"alpa":0},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":87.1,"subject_count":10,"rank":10,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":3,"kreativitas":3,"kolaborasi":3,"komunikasi":3,"kesehatan":2}},{"no":9,"nama":"AZAHRA KHUSNA BILA","nisn":"0115245058","nis":"12047","grades":{"PAIDBP":null,"PP":null,"BIND":null,"MTK":null,"IPA":null,"IPS":null,"BING":null,"PJOK":null,"INFO":null,"PRAK":null,"MLBD":null},"attendance":{"sakit":0,"izin":0,"alpa":0},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":null},"active":false,"avg":null,"subject_count":0,"rank":null,"rank_count":0,"total_students":30,"kokurikuler":{"kewargaan":1,"kreativitas":2,"kolaborasi":3,"komunikasi":1,"kesehatan":2}},{"no":10,"nama":"DASYA WULAN ISNAENI","nisn":"0114269251","nis":"12082","grades":{"PAIDBP":96,"PP":90,"BIND":92,"MTK":82,"IPA":91,"IPS":92,"BING":92,"PJOK":91,"INFO":93,"PRAK":null,"MLBD":88},"attendance":{"sakit":0,"izin":2,"alpa":0},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":90.7,"subject_count":10,"rank":1,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":3,"kreativitas":2,"kolaborasi":3,"komunikasi":3,"kesehatan":2}},{"no":11,"nama":"FAJRUL AL AZZIDAN","nisn":"0112508746","nis":"12094","grades":{"PAIDBP":89,"PP":86,"BIND":84,"MTK":75,"IPA":82,"IPS":83,"BING":81,"PJOK":84,"INFO":87,"PRAK":null,"MLBD":81},"attendance":{"sakit":0,"izin":0,"alpa":1},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":83.2,"subject_count":10,"rank":22,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":1,"kreativitas":2,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":12,"nama":"FARIZ AIMAN NAJIB","nisn":"0118668760","nis":"12090","grades":{"PAIDBP":79,"PP":86,"BIND":80,"MTK":75,"IPA":82,"IPS":81,"BING":79,"PJOK":80,"INFO":79,"PRAK":null,"MLBD":80},"attendance":{"sakit":6,"izin":0,"alpa":8},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":80.1,"subject_count":10,"rank":30,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":2,"kreativitas":3,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":13,"nama":"INDIRA RAMADHANI","nisn":"0129928204","nis":"12114","grades":{"PAIDBP":96,"PP":86,"BIND":91,"MTK":81,"IPA":87,"IPS":91,"BING":89,"PJOK":87,"INFO":90,"PRAK":null,"MLBD":90},"attendance":{"sakit":6,"izin":4,"alpa":0},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":88.8,"subject_count":10,"rank":5,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":1,"kreativitas":2,"kolaborasi":3,"komunikasi":3,"kesehatan":2}},{"no":14,"nama":"ISMA ZAKIA","nisn":"3111667202","nis":"12107","grades":{"PAIDBP":94,"PP":90,"BIND":87,"MTK":82,"IPA":89,"IPS":93,"BING":90,"PJOK":92,"INFO":94,"PRAK":null,"MLBD":90},"attendance":{"sakit":0,"izin":1,"alpa":2},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":90.1,"subject_count":10,"rank":2,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":2,"kreativitas":2,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":15,"nama":"KAISYA AYUNDIRA AZZAHRA","nisn":"0114305350","nis":"12123","grades":{"PAIDBP":90,"PP":89,"BIND":85,"MTK":80,"IPA":80,"IPS":85,"BING":80,"PJOK":80,"INFO":90,"PRAK":null,"MLBD":83},"attendance":{"sakit":13,"izin":5,"alpa":7},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":84.2,"subject_count":10,"rank":19,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":2,"kreativitas":2,"kolaborasi":3,"komunikasi":3,"kesehatan":2}},{"no":16,"nama":"LAELATUL WINDANA","nisn":"0116816157","nis":"12132","grades":{"PAIDBP":96,"PP":89,"BIND":88,"MTK":82,"IPA":88,"IPS":93,"BING":87,"PJOK":83,"INFO":90,"PRAK":null,"MLBD":83},"attendance":{"sakit":1,"izin":0,"alpa":1},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":87.9,"subject_count":10,"rank":8,"rank_count":2,"total_students":30,"kokurikuler":{"kewargaan":2,"kreativitas":3,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":17,"nama":"MEGA SEPTIANI","nisn":"3116854288","nis":"12149","grades":{"PAIDBP":93,"PP":90,"BIND":92,"MTK":78,"IPA":87,"IPS":93,"BING":84,"PJOK":87,"INFO":92,"PRAK":null,"MLBD":83},"attendance":{"sakit":8,"izin":3,"alpa":3},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":87.9,"subject_count":10,"rank":8,"rank_count":2,"total_students":30,"kokurikuler":{"kewargaan":3,"kreativitas":2,"kolaborasi":3,"komunikasi":3,"kesehatan":2}},{"no":18,"nama":"MUHAMAD ARIF ARFAN","nisn":"0114357537","nis":"12144","grades":{"PAIDBP":85,"PP":86,"BIND":81,"MTK":75,"IPA":78,"IPS":80,"BING":81,"PJOK":80,"INFO":86,"PRAK":null,"MLBD":82},"attendance":{"sakit":0,"izin":0,"alpa":14},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":81.4,"subject_count":10,"rank":29,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":1,"kreativitas":2,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":19,"nama":"MUHAMAD DAVINE RAIF ALIFI","nisn":"0124308467","nis":"12175","grades":{"PAIDBP":89,"PP":86,"BIND":80,"MTK":75,"IPA":81,"IPS":90,"BING":82,"PJOK":88,"INFO":86,"PRAK":null,"MLBD":82},"attendance":{"sakit":2,"izin":2,"alpa":1},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":83.9,"subject_count":10,"rank":20,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":1,"kreativitas":2,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":20,"nama":"MUHAMAD FAIZ SAPUTRA","nisn":"0128570149","nis":"12176","grades":{"PAIDBP":90,"PP":86,"BIND":82,"MTK":75,"IPA":79,"IPS":86,"BING":80,"PJOK":81,"INFO":86,"PRAK":null,"MLBD":80},"attendance":{"sakit":0,"izin":0,"alpa":0},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":82.5,"subject_count":10,"rank":27,"rank_count":2,"total_students":30,"kokurikuler":{"kewargaan":1,"kreativitas":3,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":21,"nama":"MUHAMAD IBASTYAN","nisn":"0115950140","nis":"12134","grades":{"PAIDBP":90,"PP":86,"BIND":85,"MTK":75,"IPA":78,"IPS":86,"BING":82,"PJOK":83,"INFO":84,"PRAK":null,"MLBD":80},"attendance":{"sakit":0,"izin":0,"alpa":2},"ekstra":{"Futsal":"B","SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":82.9,"subject_count":10,"rank":25,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":1,"kreativitas":3,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":22,"nama":"MUHAMMAD RAFFA","nisn":"0111262847","nis":"12198","grades":{"PAIDBP":90,"PP":86,"BIND":82,"MTK":75,"IPA":80,"IPS":87,"BING":81,"PJOK":81,"INFO":88,"PRAK":null,"MLBD":81},"attendance":{"sakit":4,"izin":0,"alpa":1},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":83.1,"subject_count":10,"rank":23,"rank_count":2,"total_students":30,"kokurikuler":{"kewargaan":1,"kreativitas":2,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":23,"nama":"NADIA KAYLA PUTRI","nisn":"0118259006","nis":"12215","grades":{"PAIDBP":93,"PP":89,"BIND":88,"MTK":80,"IPA":81,"IPS":88,"BING":80,"PJOK":80,"INFO":89,"PRAK":null,"MLBD":83},"attendance":{"sakit":0,"izin":0,"alpa":0},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":85.1,"subject_count":10,"rank":16,"rank_count":2,"total_students":30,"kokurikuler":{"kewargaan":3,"kreativitas":2,"kolaborasi":3,"komunikasi":3,"kesehatan":2}},{"no":24,"nama":"NAJMA NUR MAULIDA","nisn":"0119837580","nis":"12219","grades":{"PAIDBP":91,"PP":89,"BIND":87,"MTK":80,"IPA":84,"IPS":92,"BING":81,"PJOK":80,"INFO":89,"PRAK":null,"MLBD":86},"attendance":{"sakit":3,"izin":0,"alpa":2},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":85.9,"subject_count":10,"rank":13,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":2,"kreativitas":3,"kolaborasi":3,"komunikasi":3,"kesehatan":2}},{"no":25,"nama":"NOVIA UL KHUSNA","nisn":"0111334528","nis":"12222","grades":{"PAIDBP":95,"PP":90,"BIND":90,"MTK":80,"IPA":80,"IPS":94,"BING":80,"PJOK":80,"INFO":90,"PRAK":null,"MLBD":85},"attendance":{"sakit":11,"izin":0,"alpa":0},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":86.4,"subject_count":10,"rank":11,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":2,"kreativitas":3,"kolaborasi":3,"komunikasi":3,"kesehatan":2}},{"no":26,"nama":"PRAMESWARY CAHYANINGPURNAMA","nisn":"0117784810","nis":"12230","grades":{"PAIDBP":95,"PP":90,"BIND":92,"MTK":82,"IPA":93,"IPS":88,"BING":88,"PJOK":87,"INFO":88,"PRAK":null,"MLBD":89},"attendance":{"sakit":5,"izin":0,"alpa":0},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"SB"},"active":true,"avg":89.2,"subject_count":10,"rank":4,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":3,"kreativitas":3,"kolaborasi":3,"komunikasi":3,"kesehatan":2}},{"no":27,"nama":"RAFIANSYAH IMAM MALIK","nisn":"0098061751","nis":"12242","grades":{"PAIDBP":90,"PP":86,"BIND":84,"MTK":75,"IPA":80,"IPS":82,"BING":79,"PJOK":81,"INFO":88,"PRAK":null,"MLBD":83},"attendance":{"sakit":17,"izin":1,"alpa":2},"ekstra":{"Futsal":"B","SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":82.8,"subject_count":10,"rank":26,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":1,"kreativitas":3,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":28,"nama":"SEVILLA SENINDA EVLIEN","nisn":"3118738125","nis":"12257","grades":{"PAIDBP":92,"PP":90,"BIND":90,"MTK":81,"IPA":83,"IPS":86,"BING":87,"PJOK":81,"INFO":88,"PRAK":null,"MLBD":84},"attendance":{"sakit":3,"izin":1,"alpa":3},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":86.2,"subject_count":10,"rank":12,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":3,"kreativitas":3,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":29,"nama":"SINTA MAHARANI","nisn":"0106432737","nis":"12251","grades":{"PAIDBP":90,"PP":90,"BIND":92,"MTK":77,"IPA":82,"IPS":87,"BING":82,"PJOK":82,"INFO":88,"PRAK":null,"MLBD":84},"attendance":{"sakit":5,"izin":0,"alpa":0},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":85.4,"subject_count":10,"rank":14,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":3,"kreativitas":2,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":30,"nama":"TRIO AJI KURNIAWAN","nisn":"0113991736","nis":"12270","grades":{"PAIDBP":90,"PP":86,"BIND":84,"MTK":75,"IPA":78,"IPS":87,"BING":80,"PJOK":84,"INFO":89,"PRAK":null,"MLBD":80},"attendance":{"sakit":1,"izin":0,"alpa":5},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":83.3,"subject_count":10,"rank":21,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":1,"kreativitas":3,"kolaborasi":3,"komunikasi":1,"kesehatan":2}},{"no":31,"nama":"TUBAGUS ZUKNAWA ZIDNA","nisn":"3120263023","nis":"12272","grades":{"PAIDBP":93,"PP":92,"BIND":84,"MTK":77,"IPA":79,"IPS":86,"BING":82,"PJOK":86,"INFO":89,"PRAK":null,"MLBD":83},"attendance":{"sakit":0,"izin":1,"alpa":0},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":85.1,"subject_count":10,"rank":16,"rank_count":2,"total_students":30,"kokurikuler":{"kewargaan":3,"kreativitas":3,"kolaborasi":3,"komunikasi":2,"kesehatan":2}},{"no":32,"nama":"WIHDA MEYGI IRZA SAPUTRI","nisn":"3126463859","nis":"12282","grades":{"PAIDBP":89,"PP":90,"BIND":90,"MTK":77,"IPA":84,"IPS":90,"BING":80,"PJOK":80,"INFO":89,"PRAK":null,"MLBD":84},"attendance":{"sakit":0,"izin":0,"alpa":0},"ekstra":{"Futsal":null,"SASPAMO":null,"Paduan Suara":null,"Pramuka":"B"},"active":true,"avg":85.3,"subject_count":10,"rank":15,"rank_count":1,"total_students":30,"kokurikuler":{"kewargaan":3,"kreativitas":3,"kolaborasi":3,"komunikasi":3,"kesehatan":2}}]};
+/* ============ DATA (empty by default — loads via Load Data menu) ============ */
+let DATA = null;
 /* ============ END DATA ============ */
 
 // Mutable globals (reassigned when data is loaded from GitHub)
-let SUBJECTS, ACTIVE_SUBJECTS, CLASS_AVG, CLASS_OVERALL, STUDENTS, META, SUBJ_FULL;
+let SUBJECTS=[], ACTIVE_SUBJECTS=[], CLASS_AVG={}, CLASS_OVERALL=0, STUDENTS=[], META={kelas:'-',sekolah:'-',semester:'-',tahun:'-'}, SUBJ_FULL={};
 const SUBJ_SHORT = {PAIDBP:'PAI',PP:'Pancasila',BIND:'B.Indo',MTK:'Matematika',IPA:'IPA',IPS:'IPS',BING:'B.Inggris',PJOK:'PJOK',INFO:'Informatika',PRAK:'Prakarya',MLBD:'B.Daerah'};
 
 function applyData(d){
@@ -737,6 +813,7 @@ function applyData(d){
   // Auto-hide students with null/empty data (pindah/keluar): only keep active students
   STUDENTS = (d.students||[]).filter(s=>s.active!==false);
   META = d.meta;
+  KOKUR_META = d.kokurikuler_meta || {kegiatan:'',dims:[],scale:[]};
   SUBJ_FULL = {};
   SUBJECTS.forEach(s=>SUBJ_FULL[s.code]=s.name);
   // Update document title & about counters
@@ -745,6 +822,7 @@ function applyData(d){
   const as=document.getElementById('aboutSource'); if(as) as.textContent=`Leger Nilai Rapor + Nilai Kokurikuler Kelas ${META.kelas} ${META.sekolah} — Semester ${META.semester} TP ${META.tahun}.`;
   const abE=document.getElementById('abEnrolled'); if(abE) abE.textContent=d.total_enrolled;
   const abA=document.getElementById('abActive'); if(abA) abA.textContent=d.total_active_students;
+  const abS=document.getElementById('abSubjCount'); if(abS) abS.textContent=(d.active_subjects||[]).length;
   // Dynamic note about hidden (pindah/keluar) students
   const hiddenCount=(d.total_enrolled||0)-(d.total_active_students||0);
   const abH=document.getElementById('abHidden');
@@ -755,7 +833,66 @@ function applyData(d){
   const ldc=document.getElementById('ldCurrentClass'); if(ldc) ldc.textContent=META.kelas;
   const lds=document.getElementById('ldCurrentSchool'); if(lds) lds.textContent=META.sekolah;
 }
-applyData(DATA); // initialize with embedded data
+/* ===== PIN GATE (default 1212) ===== */
+const PIN_KEY='asistenwali_pin';
+function getPin(){ try{return localStorage.getItem(PIN_KEY)||'1212';}catch(e){return '1212';} }
+function setPin(p){ try{localStorage.setItem(PIN_KEY,p);}catch(e){} }
+let pinBuffer='';
+function pinPress(k){
+  if(k==='del'){ pinBuffer=pinBuffer.slice(0,-1); }
+  else if(pinBuffer.length<4){ pinBuffer+=k; }
+  updatePinDots();
+  if(pinBuffer.length===4){ setTimeout(checkPin,160); }
+}
+function updatePinDots(){
+  document.querySelectorAll('#pinDots span').forEach((d,i)=>d.classList.toggle('filled',i<pinBuffer.length));
+  const err=document.getElementById('pinError'); if(err) err.textContent='\u00a0';
+}
+function checkPin(){
+  if(pinBuffer===getPin()){ unlockApp(); return; }
+  pinBuffer=''; updatePinDots();
+  const err=document.getElementById('pinError'); if(err) err.textContent='PIN salah, coba lagi';
+  const c=document.getElementById('pinCard'); c.classList.add('shake');
+  setTimeout(()=>c.classList.remove('shake'),420);
+}
+function unlockApp(){
+  const g=document.getElementById('pinGate');
+  g.classList.add('hidden');
+  setTimeout(()=>{ g.style.display='none'; },300);
+  onAppUnlocked();
+}
+function lockApp(){
+  pinBuffer=''; updatePinDots();
+  const g=document.getElementById('pinGate');
+  g.style.display='flex'; void g.offsetWidth; g.classList.remove('hidden');
+}
+async function changePin(){
+  const cur=await Swal.fire({title:'Ganti PIN',text:'Masukkan PIN saat ini',input:'password',inputAttributes:{inputmode:'numeric',maxlength:4},showCancelButton:true,confirmButtonColor:'#6C5CE7',inputValidator:v=>(!v&&'Wajib diisi')});
+  if(!cur.isConfirmed) return;
+  if(cur.value!==getPin()){ Swal.fire('Gagal','PIN saat ini salah.','error'); return; }
+  const neu=await Swal.fire({title:'PIN Baru',text:'Masukkan PIN baru (4 digit angka)',input:'password',inputAttributes:{inputmode:'numeric',maxlength:4},showCancelButton:true,confirmButtonColor:'#6C5CE7',inputValidator:v=>(!/^\d{4}$/.test(v)&&'PIN harus 4 digit angka')});
+  if(!neu.isConfirmed) return;
+  const conf=await Swal.fire({title:'Konfirmasi PIN',text:'Ulangi PIN baru',input:'password',inputAttributes:{inputmode:'numeric',maxlength:4},showCancelButton:true,confirmButtonColor:'#6C5CE7',inputValidator:v=>(!v&&'Wajib diisi')});
+  if(!conf.isConfirmed) return;
+  if(neu.value!==conf.value){ Swal.fire('Gagal','Konfirmasi PIN tidak cocok.','error'); return; }
+  setPin(neu.value);
+  Swal.fire('Berhasil ✅','PIN telah diperbarui.','success');
+}
+/* ===== EMPTY STATE & RENDER ALL ===== */
+function renderAll(){ renderDashboard(); renderSiswaTable(); renderGradesTable(); renderRanking(); renderCodeLegend(); }
+function showEmptyState(on){ const el=document.getElementById('emptyState'); if(el) el.classList.toggle('hidden',!on); }
+function onAppUnlocked(){
+  loadKkmPrefs();
+  if(DATA && STUDENTS && STUDENTS.length){
+    showEmptyState(false);
+    renderAll();
+    setTimeout(()=>{
+      Swal.fire({title:'Selamat Datang! 🎉',html:`<div style="font-size:.9rem;line-height:1.6;color:#2d3436"><b>Asisten Wali Kelas</b> siap digunakan.<br>Kelas ${META.kelas} ${META.sekolah} — ${DATA.total_active_students} siswa aktif dianalisis (nilai + kokurikuler).<br>Ketuk kartu siswa untuk melihat detail.</div>`,icon:'success',iconColor:'#6C5CE7',confirmButtonColor:'#6C5CE7',confirmButtonText:'Mulai 🚀',showClass:{popup:'animate__animated animate__bounceIn'}});
+    },300);
+  } else {
+    showEmptyState(true);
+  }
+}
 
 // Current student context (for copy/share handlers)
 let _curStudent = null, _curPerk = null, _curCatatan = '', _curCatatanDetail = '', _curShort = '', _curParent = '';
@@ -763,7 +900,7 @@ let _curStudent = null, _curPerk = null, _curCatatan = '', _curCatatanDetail = '
 const AVATAR_COLORS = ['#6C5CE7','#FF6B9D','#00CEC9','#FFA502','#1DD1A1','#54A0FF','#A29BFE','#FF6B6B','#26de81','#FD79A8','#FDCB6E','#74b9ff'];
 
 /* ===== KOKURIKULER (Profil Pelajar Pancasila) ===== */
-const KOKUR_META = DATA.kokurikuler_meta || {kegiatan:'',dims:[],scale:[]};
+let KOKUR_META = {kegiatan:'',dims:[],scale:[]};
 const KOKUR_LABEL = {1:'Berkembang',2:'Cakap',3:'Mahir'};
 const KOKUR_SHORT = {1:'B',2:'C',3:'M'};
 const KOKUR_COLOR = {1:'#FFA502',2:'#54A0FF',3:'#1DD1A1'};
@@ -936,7 +1073,7 @@ async function loadDataFromGitHub(cls, baseUrl){
   const newData=extractDataFromWorkbooks(legerWB, kokurWB);
   applyData(newData);
   try{ localStorage.setItem('erapor_lastConfig', JSON.stringify({cls,baseUrl})); }catch(e){}
-  renderDashboard(); renderSiswaTable(); renderGradesTable(); renderRanking(); renderCodeLegend();
+  renderAll(); showEmptyState(false);
   return newData;
 }
 // Read a local Excel file via FileReader -> SheetJS workbook
@@ -959,7 +1096,7 @@ async function loadFromLocalFiles(legerFile, kokurFile){
   }
   const newData=extractDataFromWorkbooks(legerWB, kokurWB);
   applyData(newData);
-  renderDashboard(); renderSiswaTable(); renderGradesTable(); renderRanking(); renderCodeLegend();
+  renderAll(); showEmptyState(false);
   return newData;
 }
 function ldShowStatus(msg, type){
@@ -1146,6 +1283,11 @@ function generateMotivation(s){
 
 /* ===== RENDER DASHBOARD ===== */
 function renderDashboard(){
+  if(!STUDENTS || !STUDENTS.length){
+    const g0=document.getElementById('statsGrid');
+    if(g0) g0.innerHTML='<div class="stat-empty">Belum ada data. Muat file Excel lewat menu <b>Load Data</b> untuk mulai menganalisis.</div>';
+    return;
+  }
   const top1 = [...STUDENTS].sort((a,b)=>a.rank-b.rank)[0];
   const weakSubj = ACTIVE_SUBJECTS.map(c=>({c,avg:CLASS_AVG[c]})).sort((a,b)=>a.avg-b.avg)[0];
   const strongSubj = ACTIVE_SUBJECTS.map(c=>({c,avg:CLASS_AVG[c]})).sort((a,b)=>b.avg-a.avg)[0];
@@ -1337,6 +1479,11 @@ function applyKkm(){
 
 /* ===== RANKING ===== */
 function renderRanking(){
+  if(!STUDENTS || !STUDENTS.length){
+    const p=document.getElementById('podium3d'); if(p) p.innerHTML='';
+    const r=document.getElementById('rankTable'); if(r) r.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted)">Belum ada data. Muat file Excel via menu Load Data.</div>';
+    return;
+  }
   const top3=[...STUDENTS].sort((a,b)=>a.rank-b.rank).slice(0,3);
   // podium order: 2,1,3
   const order=[top3[1],top3[0],top3[2]].filter(Boolean);
@@ -1696,24 +1843,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(ldm) ldm.addEventListener('click',e=>{ if(e.target.id==='loadDataModal') closeLoadDataModal(); });
   const kkm=document.getElementById('kkmModal');
   if(kkm) kkm.addEventListener('click',e=>{ if(e.target.id==='kkmModal') closeKkmModal(); });
-  document.getElementById('abEnrolled').textContent=DATA.total_enrolled;
-  document.getElementById('abActive').textContent=DATA.total_active_students;
-  loadKkmPrefs(); // restore saved KKM thresholds before rendering grades table
-  renderDashboard();
-  renderSiswaTable();
-  renderGradesTable();
-  renderRanking();
-  renderCodeLegend();
-
-  // Welcome
-  setTimeout(()=>{
-    const kokurCount=STUDENTS.filter(s=>s.kokurikuler).length;
-    Swal.fire({
-      title:'Selamat Datang! 🎉',html:`<div style="font-size:.9rem;line-height:1.6;color:#2d3436"><b>Asisten Wali Kelas</b> siap digunakan.<br>Kelas ${META.kelas} ${META.sekolah} — ${DATA.total_active_students} siswa aktif dianalisis (nilai + kokurikuler).<br>Ketuk kartu siswa untuk melihat detail.</div>`,
-      icon:'success',iconColor:'#6C5CE7',confirmButtonColor:'#6C5CE7',confirmButtonText:'Mulai 🚀',
-      showClass:{popup:'animate__animated animate__bounceIn'}
-    });
-  },600);
+  // PIN keypad wiring
+  document.querySelectorAll('.pin-key[data-k]').forEach(b=>b.onclick=()=>pinPress(b.dataset.k));
+  // About counters (data is null on empty start — render happens after PIN unlock)
+  const abE=document.getElementById('abEnrolled'); if(abE) abE.textContent = DATA ? DATA.total_enrolled : '—';
+  const abA=document.getElementById('abActive');   if(abA) abA.textContent = DATA ? DATA.total_active_students : '—';
+  const abS=document.getElementById('abSubjCount'); if(abS) abS.textContent = DATA ? (DATA.active_subjects||[]).length : '—';
+  // App content stays hidden behind PIN gate; rendering runs in onAppUnlocked() after correct PIN.
 });
 
 function renderCodeLegend(){
