@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#6C5CE7">
-<title>📊 Aplikasi Rapor Digital</title>
+<title>📊 Asisten Wali Kelas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -416,6 +416,31 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 .gl-swatch.gl-green{background:#1DD1A1} .gl-swatch.gl-orange{background:#FFA502} .gl-swatch.gl-red{background:#FF6B6B}
 .gl-kkm{flex-basis:100%;font-size:.7rem;color:var(--muted);margin-top:2px}
 @media(max-width:420px){.grades-table{font-size:.7rem;min-width:560px}.grades-table thead th.gt-nama{min-width:110px}.grades-table tbody td{padding:5px 3px}}
+/* grades: rank column + pill */
+.grades-table thead th.gt-rank{min-width:58px}
+.grades-table tbody td.gt-rank{text-align:center}
+.gt-rank-pill{display:inline-block;min-width:34px;padding:3px 8px;border-radius:50px;font-size:.7rem;font-weight:700;color:#fff}
+.rp-gold{background:linear-gradient(135deg,#FFD93D,#FFA502);color:#5a3d00}
+.rp-blue{background:linear-gradient(135deg,#74b9ff,#6C5CE7)}
+.rp-gray{background:#b2bec3}
+/* grades legend KKM button */
+.gl-kkm-btn{margin-left:auto;font-size:.72rem;padding:6px 12px;white-space:nowrap}
+/* KKM settings modal */
+.kkm-quickset{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;background:#fafbff;padding:12px;border-radius:12px}
+.kkm-qs-item{flex:1;min-width:120px}
+.kkm-qs-item .ld-label{margin-bottom:4px}
+.kkm-qs-btn{white-space:nowrap;font-size:.76rem;padding:9px 12px}
+.kkm-subj-list{max-height:42vh;overflow-y:auto;border:1px solid #eef0f6;border-radius:12px;margin-top:6px}
+.kkm-subj-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid #f1f2f6}
+.kkm-subj-row:last-child{border-bottom:none}
+.kkm-subj-name{font-size:.82rem;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.kkm-type-badge{font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:50px;text-transform:uppercase}
+.kkm-type-badge.eksak{background:#ffeaa7;color:#b8860b}
+.kkm-type-badge.non-eksak{background:#dfe6fd;color:#4a4aff}
+.kkm-input{width:80px;margin:0;text-align:center;font-weight:700}
+.kkm-modal-actions{display:flex;gap:10px;margin-top:14px}
+.kkm-modal-actions .btn{flex:1}
+@media(max-width:420px){.kkm-qs-btn{flex-basis:100%}.kkm-input{width:70px}}
 .siswa-table td{padding:9px 8px;font-size:.8rem;vertical-align:middle}
 .t-no{color:var(--muted);font-weight:600;text-align:center;width:34px}
 .t-nama{font-weight:600;color:var(--ink);min-width:140px}
@@ -481,8 +506,8 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 <body>
 <header class="app-header">
   <div class="header-inner">
-    <span class="header-badge"><span class="dot"></span> APLIKASI RAPOR DIGITAL • TP 2026/2027</span>
-    <h1>📊 Aplikasi Rapor Digital</h1>
+    <span class="header-badge"><span class="dot"></span> ASISTEN WALI KELAS • TP 2026/2027</span>
+    <h1>📊 Asisten Wali Kelas</h1>
     <div class="sub" id="headerClass">Sistem Analisis Prestasi &amp; Catatan Wali Kelas</div>
   </div>
 </header>
@@ -568,7 +593,8 @@ main{max-width:1100px;margin:0 auto;padding:16px}
         <span class="gl-item"><span class="gl-swatch gl-green"></span>Di atas KKM</span>
         <span class="gl-item"><span class="gl-swatch gl-orange"></span>Sama dengan KKM</span>
         <span class="gl-item"><span class="gl-swatch gl-red"></span>Di bawah KKM</span>
-        <span class="gl-kkm"><b>KKM Eksak</b> (Matematika, IPA, Informatika): 75 &nbsp;•&nbsp; <b>KKM Non-Eksak</b> (lainnya): 78</span>
+        <span class="gl-kkm"><b>KKM Eksak</b> (Matematika, IPA, Informatika): 75 &nbsp;•&nbsp; <b>KKM Non-Eksak</b> (lainnya): 78 &nbsp;•&nbsp; dapat diatur per mapel</span>
+        <button class="btn btn-secondary gl-kkm-btn" onclick="openKkmModal()">⚙ Atur KKM</button>
       </div>
       <div class="grades-table-wrap">
         <table class="grades-table" id="gradesTable"></table>
@@ -589,8 +615,8 @@ main{max-width:1100px;margin:0 auto;padding:16px}
   <section class="view" id="view-about">
     <div class="about-card">
       <div class="logo">🎓</div>
-      <h3>Aplikasi Rapor Digital</h3>
-      <div class="tagline">Aplikasi Analisis Prestasi Siswa untuk Wali Kelas & Orang Tua</div>
+      <h3>Asisten Wali Kelas</h3>
+      <div class="tagline">Asisten Analisis Rapor Siswa untuk Wali Kelas & Orang Tua</div>
       <p style="font-size:.85rem;line-height:1.7;color:var(--muted);text-align:left">
         Aplikasi ini membantu wali kelas menganalisis data nilai siswa dengan cepat, membuat catatan wali kelas siap tempel ke e-Rapor, menyampaikan perkembangan siswa saat pembagian rapor, dan memvisualisasikan perbandingan prestasi setiap siswa terhadap teman-temannya.
       </p>
@@ -664,6 +690,26 @@ main{max-width:1100px;margin:0 auto;padding:16px}
   </div>
 </div>
 
+<!-- KKM SETTINGS MODAL -->
+<div class="ld-modal-overlay" id="kkmModal">
+  <div class="ld-modal-card">
+    <button class="ld-modal-close" onclick="closeKkmModal()">✕</button>
+    <h3>⚙ Pengaturan KKM</h3>
+    <p class="ld-subtitle">Atur Kriteria Ketuntasan Minimal (KKM) tiap mata pelajaran. Default: Eksak 75, Non-Eksak 78 — bisa diubah manual.</p>
+    <div class="kkm-quickset">
+      <div class="kkm-qs-item"><label class="ld-label">KKM Eksak</label><input type="number" id="kkmEksak" class="ld-text-input" value="75" min="0" max="100"></div>
+      <div class="kkm-qs-item"><label class="ld-label">KKM Non-Eksak</label><input type="number" id="kkmNon" class="ld-text-input" value="78" min="0" max="100"></div>
+      <button class="btn btn-secondary kkm-qs-btn" onclick="kkmApplyDefaultToAll()">Terapkan ke Semua</button>
+    </div>
+    <label class="ld-label" style="margin-top:14px">KKM per Mata Pelajaran</label>
+    <div class="kkm-subj-list" id="kkmSubjList"></div>
+    <div class="kkm-modal-actions">
+      <button class="btn btn-secondary" onclick="kkmResetDefault()">↺ Reset Default</button>
+      <button class="btn btn-primary" onclick="applyKkm()">💾 Simpan &amp; Terapkan</button>
+    </div>
+  </div>
+</div>
+
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
   <button class="nav-btn active" data-view="dashboard"><span class="ico">🏠</span>Beranda</button>
@@ -694,7 +740,7 @@ function applyData(d){
   SUBJ_FULL = {};
   SUBJECTS.forEach(s=>SUBJ_FULL[s.code]=s.name);
   // Update document title & about counters
-  document.title = `📊 Aplikasi Rapor Digital — Kelas ${META.kelas} ${META.sekolah}`;
+  document.title = `📊 Asisten Wali Kelas — Kelas ${META.kelas} ${META.sekolah}`;
   const hc=document.getElementById('headerClass'); if(hc) hc.textContent=`Kelas ${META.kelas} • ${META.sekolah} • Semester ${META.semester} TP ${META.tahun}`;
   const as=document.getElementById('aboutSource'); if(as) as.textContent=`Leger Nilai Rapor + Nilai Kokurikuler Kelas ${META.kelas} ${META.sekolah} — Semester ${META.semester} TP ${META.tahun}.`;
   const abE=document.getElementById('abEnrolled'); if(abE) abE.textContent=d.total_enrolled;
@@ -1213,8 +1259,18 @@ function renderSiswaTable(){
 }
 
 /* ===== GRADES TABLE (rekap nilai leger, KKM coloring) ===== */
-const KKM_EKSAK_CODES=['MTK','IPA','INFO'];            // Matematika, IPA, Informatika -> KKM 75
-function kkmFor(code){ return KKM_EKSAK_CODES.includes(code)?75:78; }
+const KKM_EKSAK_CODES=['MTK','IPA','INFO'];            // Matematika, IPA, Informatika
+let KKM_EKSAK_DEFAULT=75, KKM_NON_EKSAK_DEFAULT=78;    // configurable defaults
+let KKM_OVERRIDES={};                                   // per-subject override: code -> kkm
+function kkmType(code){ return KKM_EKSAK_CODES.includes(code)?'eksak':'non-eksak'; }
+function kkmFor(code){
+  if(KKM_OVERRIDES[code]!=null && KKM_OVERRIDES[code]!=='') return Number(KKM_OVERRIDES[code]);
+  return kkmType(code)==='eksak'?KKM_EKSAK_DEFAULT:KKM_NON_EKSAK_DEFAULT;
+}
+function loadKkmPrefs(){
+  try{ const p=JSON.parse(localStorage.getItem('asistenwali_kkm')||'{}'); if(p.e!=null)KKM_EKSAK_DEFAULT=p.e; if(p.n!=null)KKM_NON_EKSAK_DEFAULT=p.n; if(p.o)KKM_OVERRIDES=p.o; }catch(e){}
+}
+function saveKkmPrefs(){ try{ localStorage.setItem('asistenwali_kkm',JSON.stringify({e:KKM_EKSAK_DEFAULT,n:KKM_NON_EKSAK_DEFAULT,o:KKM_OVERRIDES})); }catch(e){} }
 function gradeCellClass(val, kkm){
   if(val===null||val===undefined) return 'gc-na';
   if(val<kkm) return 'gc-red';
@@ -1226,20 +1282,57 @@ function renderGradesTable(){
   const subs=ACTIVE_SUBJECTS;
   const list=[...STUDENTS].sort((a,b)=>a.no-b.no);
   if(list.length===0){ tbl.innerHTML='<tbody><tr><td style="text-align:center;padding:20px;color:var(--muted)">Belum ada data siswa.</td></tr></tbody>'; return; }
-  // header
+  // header (+ Peringkat column after Rata²)
   const head=`<thead><tr><th class="gt-no">No</th><th class="gt-nama">Nama Siswa</th>`+
     subs.map(c=>`<th class="gt-subj" title="${SUBJ_FULL[c]||c} • KKM ${kkmFor(c)}">${SUBJ_SHORT[c]||c}<span class="gt-kkm">KKM ${kkmFor(c)}</span></th>`).join('')+
-    `<th class="gt-avg">Rata²</th></tr></thead>`;
+    `<th class="gt-avg">Rata²</th><th class="gt-rank">Peringkat</th></tr></thead>`;
   // body
+  const avgThr=KKM_NON_EKSAK_DEFAULT;
   const body=`<tbody>${list.map((s,i)=>{
     const cells=subs.map(c=>{
       const v=s.grades[c], k=kkmFor(c);
       return `<td class="gt-cell ${gradeCellClass(v,k)}" title="${SUBJ_FULL[c]||c}: ${v===null||v===undefined?'—':v} / KKM ${k}">${v===null||v===undefined?'—':v}</td>`;
     }).join('');
-    const avgCls = s.avg===null?'gc-na':(s.avg>=78?'gc-green':(s.avg===77?'gc-orange':'gc-red'));
-    return `<tr><td class="gt-no">${i+1}</td><td class="gt-nama" onclick="openStudent(${s.no})">${s.nama}</td>${cells}<td class="gt-cell ${avgCls}"><b>${s.avg!==null?s.avg:'—'}</b></td></tr>`;
+    const avgCls = s.avg===null?'gc-na':(s.avg>avgThr?'gc-green':(s.avg===avgThr?'gc-orange':'gc-red'));
+    const rp = s.rank===null?'rp-gray':(s.rank<=3?'rp-gold':(s.rank<=10?'rp-blue':'rp-gray'));
+    return `<tr><td class="gt-no">${i+1}</td><td class="gt-nama" onclick="openStudent(${s.no})">${s.nama}</td>${cells}<td class="gt-cell ${avgCls}"><b>${s.avg!==null?s.avg:'—'}</b></td><td class="gt-rank"><span class="gt-rank-pill ${rp}">#${s.rank!==null?s.rank:'—'}</span></td></tr>`;
   }).join('')}</tbody>`;
   tbl.innerHTML=head+body;
+}
+/* ===== KKM SETTINGS MODAL ===== */
+function openKkmModal(){
+  document.getElementById('kkmEksak').value=KKM_EKSAK_DEFAULT;
+  document.getElementById('kkmNon').value=KKM_NON_EKSAK_DEFAULT;
+  const listEl=document.getElementById('kkmSubjList');
+  listEl.innerHTML=ACTIVE_SUBJECTS.map(c=>{
+    const t=kkmType(c), k=kkmFor(c);
+    return `<div class="kkm-subj-row">
+      <div class="kkm-subj-name">${SUBJ_SHORT[c]||c}<span class="kkm-type-badge ${t}">${t==='eksak'?'Eksak':'Non-Eksak'}</span></div>
+      <input type="number" class="ld-text-input kkm-input" data-code="${c}" value="${k}" min="0" max="100">
+    </div>`;
+  }).join('');
+  document.getElementById('kkmModal').classList.add('open');
+}
+function closeKkmModal(){ document.getElementById('kkmModal').classList.remove('open'); }
+function kkmApplyDefaultToAll(){
+  const e=parseInt(document.getElementById('kkmEksak').value)||75;
+  const n=parseInt(document.getElementById('kkmNon').value)||78;
+  document.querySelectorAll('.kkm-input').forEach(inp=>{ inp.value = kkmType(inp.dataset.code)==='eksak'?e:n; });
+}
+function kkmResetDefault(){
+  document.getElementById('kkmEksak').value=75;
+  document.getElementById('kkmNon').value=78;
+  document.querySelectorAll('.kkm-input').forEach(inp=>{ inp.value = kkmType(inp.dataset.code)==='eksak'?75:78; });
+}
+function applyKkm(){
+  KKM_EKSAK_DEFAULT=parseInt(document.getElementById('kkmEksak').value)||75;
+  KKM_NON_EKSAK_DEFAULT=parseInt(document.getElementById('kkmNon').value)||78;
+  KKM_OVERRIDES={};
+  document.querySelectorAll('.kkm-input').forEach(inp=>{ const v=parseInt(inp.value); if(!isNaN(v)) KKM_OVERRIDES[inp.dataset.code]=v; });
+  saveKkmPrefs();
+  renderGradesTable();
+  closeKkmModal();
+  Swal.fire({title:'KKM Diperbarui ✅',text:'Pewarnaan tabel nilai diperbarui sesuai KKM baru.',icon:'success',iconColor:'#6C5CE7',confirmButtonColor:'#6C5CE7',confirmButtonText:'OK',timer:2000,timerProgressBar:true});
 }
 
 /* ===== RANKING ===== */
@@ -1574,7 +1667,7 @@ function showCopySuccess(title,msg){
 }
 function shareWA(){
   const s=_curStudent;
-  const txt=`Halo, berikut informasi prestasi Ananda ${s.nama} semester ${META.semester} Tahun Pelajaran ${META.tahun}:\n• Peringkat: ${s.rank} dari ${DATA.total_active_students}\n• Rata-rata nilai: ${s.avg}\n\nDetail lengkap dapat dilihat di Aplikasi Rapor Digital (Kelas ${META.kelas}).`;
+  const txt=`Halo, berikut informasi prestasi Ananda ${s.nama} semester ${META.semester} Tahun Pelajaran ${META.tahun}:\n• Peringkat: ${s.rank} dari ${DATA.total_active_students}\n• Rata-rata nilai: ${s.avg}\n\nDetail lengkap dapat dilihat di Asisten Wali Kelas (Kelas ${META.kelas}).`;
   const url=`https://wa.me/?text=${encodeURIComponent(txt)}`;
   Swal.fire({
     title:'Bagikan via WhatsApp?',html:'<div style="font-size:.85rem;color:#636e72">Pesan ringkasan prestasi akan dibuka di WhatsApp.</div>',
@@ -1601,8 +1694,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
   const ldm=document.getElementById('loadDataModal');
   if(ldm) ldm.addEventListener('click',e=>{ if(e.target.id==='loadDataModal') closeLoadDataModal(); });
+  const kkm=document.getElementById('kkmModal');
+  if(kkm) kkm.addEventListener('click',e=>{ if(e.target.id==='kkmModal') closeKkmModal(); });
   document.getElementById('abEnrolled').textContent=DATA.total_enrolled;
   document.getElementById('abActive').textContent=DATA.total_active_students;
+  loadKkmPrefs(); // restore saved KKM thresholds before rendering grades table
   renderDashboard();
   renderSiswaTable();
   renderGradesTable();
@@ -1613,7 +1709,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   setTimeout(()=>{
     const kokurCount=STUDENTS.filter(s=>s.kokurikuler).length;
     Swal.fire({
-      title:'Selamat Datang! 🎉',html:`<div style="font-size:.9rem;line-height:1.6;color:#2d3436"><b>Aplikasi Rapor Digital</b> siap digunakan.<br>Kelas ${META.kelas} ${META.sekolah} — ${DATA.total_active_students} siswa aktif dianalisis (nilai + kokurikuler).<br>Ketuk kartu siswa untuk melihat detail.</div>`,
+      title:'Selamat Datang! 🎉',html:`<div style="font-size:.9rem;line-height:1.6;color:#2d3436"><b>Asisten Wali Kelas</b> siap digunakan.<br>Kelas ${META.kelas} ${META.sekolah} — ${DATA.total_active_students} siswa aktif dianalisis (nilai + kokurikuler).<br>Ketuk kartu siswa untuk melihat detail.</div>`,
       icon:'success',iconColor:'#6C5CE7',confirmButtonColor:'#6C5CE7',confirmButtonText:'Mulai 🚀',
       showClass:{popup:'animate__animated animate__bounceIn'}
     });
