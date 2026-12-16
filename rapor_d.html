@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#6C5CE7">
-<title>📊 Rapor Digital Kelas 9I - SMPN 1 Moga</title>
+<title>📊 Aplikasi Rapor Digital</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -66,12 +66,13 @@ img{max-width:100%}
   border-radius:24px 24px 0 0;max-width:600px;margin:0 auto;
 }
 .nav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);
-  font-size:10px;font-weight:500;padding:6px 12px;border-radius:14px;transition:.25s;position:relative}
+  font-size:10px;font-weight:500;padding:6px 8px;border-radius:14px;transition:.25s;position:relative;white-space:nowrap;flex:1;min-width:0}
 .nav-btn .ico{font-size:22px;transition:.25s}
 .nav-btn.active{color:var(--primary)}
 .nav-btn.active .ico{transform:translateY(-3px) scale(1.15)}
 .nav-btn.active::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
   width:30px;height:3px;background:var(--primary);border-radius:0 0 6px 6px}
+@media(max-width:420px){.nav-btn{font-size:9px;padding:6px 4px}.nav-btn .ico{font-size:20px}}
 
 /* MAIN */
 main{max-width:1100px;margin:0 auto;padding:16px}
@@ -389,6 +390,32 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 .siswa-table tbody tr.row-skip .t-nama{color:#a66300}
 .siswa-table tbody tr.inactive{opacity:.45;background:#f0f0f0 !important}
 .siswa-table tbody tr.inactive .t-nama{color:var(--muted)}
+
+/* GRADES TABLE (rekap nilai leger) */
+.grades-table-wrap{overflow-x:auto;border-radius:14px;border:1px solid #e8eaf6;background:#fff;-webkit-overflow-scrolling:touch}
+.grades-table{width:100%;border-collapse:collapse;font-size:.78rem;min-width:640px}
+.grades-table thead th{position:sticky;top:0;background:#f7f7ff;color:var(--ink);font-weight:700;padding:8px 6px;border-bottom:2px solid var(--primary);text-align:center;vertical-align:bottom;white-space:nowrap}
+.grades-table thead th.gt-subj{font-size:.7rem;line-height:1.2;min-width:46px}
+.grades-table thead th .gt-kkm{display:block;font-size:.58rem;font-weight:600;color:var(--muted);margin-top:2px}
+.grades-table thead th.gt-no{width:34px;min-width:34px}
+.grades-table thead th.gt-nama{text-align:left;min-width:140px;position:sticky;left:0;z-index:2;background:#f7f7ff}
+.grades-table thead th.gt-avg{min-width:54px}
+.grades-table tbody td{padding:6px 4px;text-align:center;border-bottom:1px solid #eef0f6;vertical-align:middle}
+.grades-table tbody td.gt-no{color:var(--muted);font-weight:600}
+.grades-table tbody td.gt-nama{text-align:left;font-weight:600;color:var(--ink);position:sticky;left:0;z-index:1;background:#fff;white-space:nowrap;cursor:pointer}
+.grades-table tbody td.gt-nama:hover{color:var(--primary)}
+.grades-table tbody tr:hover td.gt-nama{background:#fafbff}
+.gt-cell{font-weight:700;color:#fff}
+.gc-red{background:#FF6B6B}
+.gc-orange{background:#FFA502}
+.gc-green{background:#1DD1A1}
+.gc-na{background:#f1f2f6;color:#a4b0be}
+.grades-legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.74rem;color:var(--ink);background:#fafbff;padding:9px 12px;border-radius:10px;margin-bottom:10px}
+.gl-item{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.gl-swatch{width:14px;height:14px;border-radius:4px;display:inline-block}
+.gl-swatch.gl-green{background:#1DD1A1} .gl-swatch.gl-orange{background:#FFA502} .gl-swatch.gl-red{background:#FF6B6B}
+.gl-kkm{flex-basis:100%;font-size:.7rem;color:var(--muted);margin-top:2px}
+@media(max-width:420px){.grades-table{font-size:.7rem;min-width:560px}.grades-table thead th.gt-nama{min-width:110px}.grades-table tbody td{padding:5px 3px}}
 .siswa-table td{padding:9px 8px;font-size:.8rem;vertical-align:middle}
 .t-no{color:var(--muted);font-weight:600;text-align:center;width:34px}
 .t-nama{font-weight:600;color:var(--ink);min-width:140px}
@@ -454,9 +481,9 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 <body>
 <header class="app-header">
   <div class="header-inner">
-    <span class="header-badge"><span class="dot"></span> RAPOR DIGITAL • TP 2026/2027</span>
-    <h1>📊 Kelas 9I SMPN 1 Moga</h1>
-    <div class="sub">Sistem Analisis Prestasi & Catatan Wali Kelas • Semester Ganjil</div>
+    <span class="header-badge"><span class="dot"></span> APLIKASI RAPOR DIGITAL • TP 2026/2027</span>
+    <h1>📊 Aplikasi Rapor Digital</h1>
+    <div class="sub" id="headerClass">Sistem Analisis Prestasi &amp; Catatan Wali Kelas</div>
   </div>
 </header>
 
@@ -488,7 +515,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}
     <div class="section">
       <div class="card">
         <h3>🎯 Distribusi Peringkat</h3>
-        <div class="desc">Sebaran nilai rata-rata siswa Kelas 9I.</div>
+        <div class="desc">Sebaran nilai rata-rata seluruh siswa kelas.</div>
         <div class="chart-wrap"><canvas id="chartDist"></canvas></div>
       </div>
     </div>
@@ -532,6 +559,23 @@ main{max-width:1100px;margin:0 auto;padding:16px}
     </div>
   </section>
 
+  <!-- GRADES (rekap nilai leger) -->
+  <section class="view" id="view-grades">
+    <div class="section">
+      <div class="section-title"><span class="accent-bar"></span><span class="em">📊</span> Rekap Nilai Leger</div>
+      <div class="desc" style="margin-bottom:10px">Tabel nilai per mata pelajaran dari file leger. Sel diwarnai berdasarkan KKM: <b style="color:#1DD1A1">hijau ≥ di atas KKM</b>, <b style="color:#FFA502">oranye = sama dengan KKM</b>, <b style="color:#FF6B6B">merah &lt; di bawah KKM</b>.</div>
+      <div class="grades-legend">
+        <span class="gl-item"><span class="gl-swatch gl-green"></span>Di atas KKM</span>
+        <span class="gl-item"><span class="gl-swatch gl-orange"></span>Sama dengan KKM</span>
+        <span class="gl-item"><span class="gl-swatch gl-red"></span>Di bawah KKM</span>
+        <span class="gl-kkm"><b>KKM Eksak</b> (Matematika, IPA, Informatika): 75 &nbsp;•&nbsp; <b>KKM Non-Eksak</b> (lainnya): 78</span>
+      </div>
+      <div class="grades-table-wrap">
+        <table class="grades-table" id="gradesTable"></table>
+      </div>
+    </div>
+  </section>
+
   <!-- RANKING -->
   <section class="view" id="view-ranking">
     <div class="section">
@@ -545,7 +589,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}
   <section class="view" id="view-about">
     <div class="about-card">
       <div class="logo">🎓</div>
-      <h3>Rapor Digital 9I</h3>
+      <h3>Aplikasi Rapor Digital</h3>
       <div class="tagline">Aplikasi Analisis Prestasi Siswa untuk Wali Kelas & Orang Tua</div>
       <p style="font-size:.85rem;line-height:1.7;color:var(--muted);text-align:left">
         Aplikasi ini membantu wali kelas menganalisis data nilai siswa dengan cepat, membuat catatan wali kelas siap tempel ke e-Rapor, menyampaikan perkembangan siswa saat pembagian rapor, dan memvisualisasikan perbandingan prestasi setiap siswa terhadap teman-temannya.
@@ -561,7 +605,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}
     </div>
     <div class="card" style="margin-top:14px">
       <h3>📌 Sumber Data</h3>
-      <div class="desc">Leger Nilai Rapor + Nilai Kokurikuler Kelas 9I SMPN 1 Moga — Semester Ganjil TP 2026/2027.</div>
+      <div class="desc" id="aboutSource">Leger Nilai Rapor + Nilai Kokurikuler — Semester Ganjil TP 2026/2027.</div>
       <div style="font-size:.85rem;line-height:1.7;color:var(--ink)">
         <p>• Total terdaftar: <b id="abEnrolled">32</b> siswa.</p>
         <p>• Aktif dianalisis: <b id="abActive">30</b> siswa<span id="abHidden"></span>.</p>
@@ -624,6 +668,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 <nav class="bottom-nav">
   <button class="nav-btn active" data-view="dashboard"><span class="ico">🏠</span>Beranda</button>
   <button class="nav-btn" data-view="students"><span class="ico">👥</span>Siswa</button>
+  <button class="nav-btn" data-view="grades"><span class="ico">📊</span>Nilai</button>
   <button class="nav-btn" data-view="ranking"><span class="ico">🏆</span>Peringkat</button>
   <button class="nav-btn" data-view="about"><span class="ico">ℹ️</span>Info</button>
 </nav>
@@ -649,7 +694,9 @@ function applyData(d){
   SUBJ_FULL = {};
   SUBJECTS.forEach(s=>SUBJ_FULL[s.code]=s.name);
   // Update document title & about counters
-  document.title = `📊 Rapor Digital Kelas ${META.kelas} - ${META.sekolah}`;
+  document.title = `📊 Aplikasi Rapor Digital — Kelas ${META.kelas} ${META.sekolah}`;
+  const hc=document.getElementById('headerClass'); if(hc) hc.textContent=`Kelas ${META.kelas} • ${META.sekolah} • Semester ${META.semester} TP ${META.tahun}`;
+  const as=document.getElementById('aboutSource'); if(as) as.textContent=`Leger Nilai Rapor + Nilai Kokurikuler Kelas ${META.kelas} ${META.sekolah} — Semester ${META.semester} TP ${META.tahun}.`;
   const abE=document.getElementById('abEnrolled'); if(abE) abE.textContent=d.total_enrolled;
   const abA=document.getElementById('abActive'); if(abA) abA.textContent=d.total_active_students;
   // Dynamic note about hidden (pindah/keluar) students
@@ -843,7 +890,7 @@ async function loadDataFromGitHub(cls, baseUrl){
   const newData=extractDataFromWorkbooks(legerWB, kokurWB);
   applyData(newData);
   try{ localStorage.setItem('erapor_lastConfig', JSON.stringify({cls,baseUrl})); }catch(e){}
-  renderDashboard(); renderSiswaTable(); renderRanking(); renderCodeLegend();
+  renderDashboard(); renderSiswaTable(); renderGradesTable(); renderRanking(); renderCodeLegend();
   return newData;
 }
 // Read a local Excel file via FileReader -> SheetJS workbook
@@ -866,7 +913,7 @@ async function loadFromLocalFiles(legerFile, kokurFile){
   }
   const newData=extractDataFromWorkbooks(legerWB, kokurWB);
   applyData(newData);
-  renderDashboard(); renderSiswaTable(); renderRanking(); renderCodeLegend();
+  renderDashboard(); renderSiswaTable(); renderGradesTable(); renderRanking(); renderCodeLegend();
   return newData;
 }
 function ldShowStatus(msg, type){
@@ -1163,6 +1210,36 @@ function renderSiswaTable(){
     </tr>`;
   }).join('');
   updateRaporSummary();
+}
+
+/* ===== GRADES TABLE (rekap nilai leger, KKM coloring) ===== */
+const KKM_EKSAK_CODES=['MTK','IPA','INFO'];            // Matematika, IPA, Informatika -> KKM 75
+function kkmFor(code){ return KKM_EKSAK_CODES.includes(code)?75:78; }
+function gradeCellClass(val, kkm){
+  if(val===null||val===undefined) return 'gc-na';
+  if(val<kkm) return 'gc-red';
+  if(val===kkm) return 'gc-orange';
+  return 'gc-green';
+}
+function renderGradesTable(){
+  const tbl=document.getElementById('gradesTable'); if(!tbl) return;
+  const subs=ACTIVE_SUBJECTS;
+  const list=[...STUDENTS].sort((a,b)=>a.no-b.no);
+  if(list.length===0){ tbl.innerHTML='<tbody><tr><td style="text-align:center;padding:20px;color:var(--muted)">Belum ada data siswa.</td></tr></tbody>'; return; }
+  // header
+  const head=`<thead><tr><th class="gt-no">No</th><th class="gt-nama">Nama Siswa</th>`+
+    subs.map(c=>`<th class="gt-subj" title="${SUBJ_FULL[c]||c} • KKM ${kkmFor(c)}">${SUBJ_SHORT[c]||c}<span class="gt-kkm">KKM ${kkmFor(c)}</span></th>`).join('')+
+    `<th class="gt-avg">Rata²</th></tr></thead>`;
+  // body
+  const body=`<tbody>${list.map((s,i)=>{
+    const cells=subs.map(c=>{
+      const v=s.grades[c], k=kkmFor(c);
+      return `<td class="gt-cell ${gradeCellClass(v,k)}" title="${SUBJ_FULL[c]||c}: ${v===null||v===undefined?'—':v} / KKM ${k}">${v===null||v===undefined?'—':v}</td>`;
+    }).join('');
+    const avgCls = s.avg===null?'gc-na':(s.avg>=78?'gc-green':(s.avg===77?'gc-orange':'gc-red'));
+    return `<tr><td class="gt-no">${i+1}</td><td class="gt-nama" onclick="openStudent(${s.no})">${s.nama}</td>${cells}<td class="gt-cell ${avgCls}"><b>${s.avg!==null?s.avg:'—'}</b></td></tr>`;
+  }).join('')}</tbody>`;
+  tbl.innerHTML=head+body;
 }
 
 /* ===== RANKING ===== */
@@ -1497,7 +1574,7 @@ function showCopySuccess(title,msg){
 }
 function shareWA(){
   const s=_curStudent;
-  const txt=`Halo, berikut informasi prestasi Ananda ${s.nama} semester ${META.semester} Tahun Pelajaran ${META.tahun}:\n• Peringkat: ${s.rank} dari ${DATA.total_active_students}\n• Rata-rata nilai: ${s.avg}\n\nDetail lengkap dapat dilihat di aplikasi Rapor Digital Kelas ${META.kelas}.`;
+  const txt=`Halo, berikut informasi prestasi Ananda ${s.nama} semester ${META.semester} Tahun Pelajaran ${META.tahun}:\n• Peringkat: ${s.rank} dari ${DATA.total_active_students}\n• Rata-rata nilai: ${s.avg}\n\nDetail lengkap dapat dilihat di Aplikasi Rapor Digital (Kelas ${META.kelas}).`;
   const url=`https://wa.me/?text=${encodeURIComponent(txt)}`;
   Swal.fire({
     title:'Bagikan via WhatsApp?',html:'<div style="font-size:.85rem;color:#636e72">Pesan ringkasan prestasi akan dibuka di WhatsApp.</div>',
@@ -1528,6 +1605,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('abActive').textContent=DATA.total_active_students;
   renderDashboard();
   renderSiswaTable();
+  renderGradesTable();
   renderRanking();
   renderCodeLegend();
 
@@ -1535,7 +1613,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   setTimeout(()=>{
     const kokurCount=STUDENTS.filter(s=>s.kokurikuler).length;
     Swal.fire({
-      title:'Selamat Datang! 🎉',html:`<div style="font-size:.9rem;line-height:1.6;color:#2d3436">Aplikasi <b>Rapor Digital Kelas ${META.kelas}</b> siap digunakan.<br>${DATA.total_active_students} siswa aktif dianalisis (nilai + kokurikuler).<br>Ketuk kartu siswa untuk melihat detail.</div>`,
+      title:'Selamat Datang! 🎉',html:`<div style="font-size:.9rem;line-height:1.6;color:#2d3436"><b>Aplikasi Rapor Digital</b> siap digunakan.<br>Kelas ${META.kelas} ${META.sekolah} — ${DATA.total_active_students} siswa aktif dianalisis (nilai + kokurikuler).<br>Ketuk kartu siswa untuk melihat detail.</div>`,
       icon:'success',iconColor:'#6C5CE7',confirmButtonColor:'#6C5CE7',confirmButtonText:'Mulai 🚀',
       showClass:{popup:'animate__animated animate__bounceIn'}
     });
