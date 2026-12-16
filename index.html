@@ -119,19 +119,19 @@
   }
   .label-page {
     background: #fff;
-    width: 215mm;
-    height: 330mm;
-    padding: 13mm 20.5mm;
+    width: 210mm;
+    height: 297mm;
+    padding: 12.5mm 18mm;
     box-sizing: border-box;
     display: grid;
     grid-template-columns: 87mm 87mm;
-    grid-template-rows: repeat(8, 38mm);
+    grid-template-rows: repeat(8, 34mm);
     gap: 0 0;
     box-shadow: 0 4px 16px rgba(0,0,0,0.15);
     flex-shrink: 0;
   }
   .label {
-    border: 0.3mm dashed #999;
+    border: 0.3mm solid #999;
     padding: 3mm 4mm;
     box-sizing: border-box;
     display: flex;
@@ -203,10 +203,10 @@
       margin: 0;
     }
     .label-page:last-child { page-break-after: auto; }
-    .label { border: 0.3mm dashed #999; }
+    .label { border: 0.3mm solid #999; }
   }
   @page {
-    size: 215mm 330mm;
+    size: 210mm 297mm;
     margin: 0;
   }
 
@@ -234,7 +234,7 @@
   <img src="https://yanuar-moga.github.io/assets/logo.jpg" alt="Logo" onerror="this.style.display='none'">
   <div>
     <h1>Aplikasi Label Nama Rapor</h1>
-    <p>Generate label nama siswa untuk cetak pada kertas HVS F4 (16 label per halaman)</p>
+    <p>Generate label nama siswa untuk cetak pada kertas HVS A4 (16 label per halaman, kolom menempel)</p>
   </div>
 </header>
 
@@ -266,15 +266,15 @@
       <button class="secondary" onclick="clearData()">Bersihkan</button>
     </div>
 <div class="note print-warning">
-        <strong>PENTING - Hasil print salah ukuran? Begini solusinya:</strong>
-        <p style="margin: 6px 0; font-size: 12px;">Jika hasil cetak label jadi 7.8×3.5cm (seharusnya 8.7×3.8cm), itu karena browser/viewer mengecilkan ~10% untuk muat di A4. WAJIB ubah setting berikut:</p>
+        <strong>PENTING - Setting Print (baca dulu!):</strong>
+        <p style="margin: 6px 0; font-size: 12px;">PDF ini sudah format <strong>A4</strong> (210×297mm) sesuai default browser/printer. Tinggal set:</p>
         <ol style="margin: 6px 0 0 18px; padding: 0; font-size: 12px; line-height: 1.6;">
-          <li><strong>Paper Size:</strong> pilih <strong>F4 / Folio / Custom 215×330mm</strong> &mdash; JANGAN A4 (defaultnya A4, ini penyebab utama)</li>
-          <li><strong>Scale:</strong> pilih <strong>"Actual size"</strong> atau set ke <strong>100%</strong> &mdash; JANGAN "Fit to page" / "Fit to printable area"</li>
-          <li><strong>Margins:</strong> pilih <strong>None</strong> atau <strong>Default</strong></li>
-          <li>Print dialog Chrome: klik <em>"More settings"</em> di bagian bawah untuk lihat semua opsi di atas</li>
+          <li><strong>Paper Size:</strong> <strong>A4</strong> (sudah default, tidak perlu ubah)</li>
+          <li><strong>Scale:</strong> pilih <strong>"Actual size"</strong> atau set ke <strong>100%</strong> &mdash; JANGAN "Fit to page"</li>
+          <li><strong>Margins:</strong> pilih <strong>None</strong></li>
+          <li>Print dialog Chrome: klik <em>"More settings"</em> di bagian bawah untuk lihat semua opsi</li>
         </ol>
-        <em style="display:block; margin-top:8px; font-size: 12px;">Saran terbaik: klik <strong>"Unduh PDF"</strong>, lalu buka PDF-nya di <strong>Chrome</strong> (drag file ke window Chrome), tekan Ctrl+P, set paper=F4, scale=Actual size. Hasil pasti 87×38mm.</em>
+        <em style="display:block; margin-top:8px; font-size: 12px;">Saran terbaik: klik <strong>"Unduh PDF"</strong>, lalu buka PDF-nya di <strong>Chrome</strong> (drag file ke window Chrome), tekan Ctrl+P, set scale=Actual size. Hasil pasti 87×34mm.</em>
       </div>
       <div class="preview-wrap">
       <div id="printArea" class="print-area">
@@ -287,21 +287,21 @@
   <div class="card">
     <h2>3. Informasi Layout</h2>
     <div class="info-grid">
-      <div><strong>Ukuran Kertas:</strong> F4 / Folio (215mm × 330mm)</div>
-      <div><strong>Ukuran Label:</strong> 87mm × 38mm</div>
+      <div><strong>Ukuran Kertas:</strong> A4 (210mm × 297mm)</div>
+      <div><strong>Ukuran Label:</strong> 87mm × 34mm</div>
       <div><strong>Layout:</strong> 2 kolom × 8 baris = 16 label/halaman</div>
-      <div><strong>Margin:</strong> Atas/Bawah 13mm, Kiri/Kanan 20.5mm</div>
+      <div><strong>Margin:</strong> Atas/Bawah 12.5mm, Kiri/Kanan 18mm</div>
       <div><strong>Kolom:</strong> Menempel di tengah (TANPA gap)</div>
-      <div><strong>Potong:</strong> 1x vertikal di tengah halaman (x=107.5mm)</div>
+      <div><strong>Potong:</strong> 1x vertikal di tengah (x=105mm), garis lurus solid</div>
     </div>
   </div>
 </main>
 
 <script>
   // ===== KONSTANTA LAYOUT =====
-  const PAGE_W = 215, PAGE_H = 330;          // mm
-  const LABEL_W = 87, LABEL_H = 38;          // mm
-  const MARGIN_X = 20.5, MARGIN_Y = 13;       // mm (margin kiri/kanan 20.5mm supaya 2 kolom menempel di tengah)
+  const PAGE_W = 210, PAGE_H = 297;          // mm (A4)
+  const LABEL_W = 87, LABEL_H = 34;          // mm (lebar 87mm = 8.7cm, tinggi 34mm = 3.4cm)
+  const MARGIN_X = 18, MARGIN_Y = 12.5;       // mm (margin kiri/kanan 18mm supaya 2 kolom menempel di tengah A4)
   const COL_GAP = 0;                         // mm (TANPA gap - kolom menempel, bisa potong 1x di tengah)
   const LABELS_PER_PAGE = 16;                // 2 x 8
 
@@ -329,9 +329,8 @@
   function printWithWarning() {
     const ok = confirm(
       'PENTING - Setting Print untuk hasil yang benar:\n\n' +
-      '1. Paper Size: pilih F4 / Folio / Custom 215x330 mm\n' +
-      '   (JANGAN pakai A4 - akan mengecilkan label ~10%)\n' +
-      '2. Scale: 100% (JANGAN "Fit to page")\n' +
+      '1. Paper Size: A4 (sudah default)\n' +
+      '2. Scale: 100% atau "Actual size" (JANGAN "Fit to page")\n' +
       '3. Margins: None\n\n' +
       'Klik OK untuk lanjut cetak, atau Cancel untuk batal.\n' +
       '\nTip: Untuk hasil paling akurat, gunakan tombol "Unduh PDF" lalu cetak PDF tersebut.'
