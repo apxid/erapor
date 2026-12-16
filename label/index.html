@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Label Nama Rapor</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --accent: #2563eb;
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #d1d5db;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 3px solid var(--primary);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  header img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
+  header h1 { font-size: 20px; color: var(--primary); font-weight: 700; }
+  header p { font-size: 12px; color: var(--muted); }
+
+  main { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+  }
+  .card h2 {
+    font-size: 15px;
+    color: var(--primary);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .row > label { font-size: 13px; font-weight: 600; min-width: 120px; }
+
+  input[type="file"] {
+    font-size: 13px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+  }
+  input[type="text"], input[type="number"], select {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+  }
+
+  button {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button:hover { background: var(--accent); }
+  button.secondary { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+  button.secondary:hover { background: #eff6ff; }
+  button:disabled { background: #9ca3af; cursor: not-allowed; }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .info-grid div { background: #f9fafb; padding: 6px 10px; border-radius: 5px; }
+  .info-grid strong { color: var(--text); }
+
+  .stats {
+    display: flex;
+    gap: 18px;
+    font-size: 13px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .stats span { background: #eff6ff; color: var(--primary); padding: 4px 10px; border-radius: 5px; font-weight: 600; }
+
+  .preview-wrap {
+    background: #e5e7eb;
+    padding: 16px;
+    border-radius: 8px;
+    overflow: auto;
+    display: flex;
+    justify-content: center;
+  }
+  .label-page {
+    background: #fff;
+    width: 215mm;
+    height: 330mm;
+    padding: 13mm 15mm;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 87mm 87mm;
+    grid-template-rows: repeat(8, 38mm);
+    gap: 0 11mm;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    flex-shrink: 0;
+  }
+  .label {
+    border: 0.3mm dashed #999;
+    padding: 3mm 4mm;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    font-family: 'Franklin Gothic Heavy', 'Arial Black', 'Arial Narrow', 'Helvetica', sans-serif;
+    overflow: hidden;
+  }
+  .label .nama {
+    font-family: 'Franklin Gothic Heavy', 'Arial Black', 'Arial Narrow', 'Helvetica', sans-serif;
+    font-size: 24pt;
+    font-weight: 900;
+    text-align: center;
+    text-transform: uppercase;
+    color: #000;
+    line-height: 1.0;
+    white-space: nowrap;       /* tetap satu baris */
+    flex-shrink: 0;            /* jangan di-shrink oleh flex, biar auto-fit yang atur */
+  }
+  .label .nis {
+    font-family: 'Franklin Gothic Heavy', 'Arial Black', 'Arial Narrow', 'Helvetica', sans-serif;
+    font-size: 16pt;
+    font-weight: 900;
+    text-align: center;
+    margin-top: 2mm;
+    color: #000;
+    letter-spacing: 0.5px;
+  }
+  .label .absen {
+    position: absolute;
+    bottom: 1.5mm;
+    right: 3mm;
+    font-size: 7.5pt;
+    color: #9ca3af;
+    font-family: Arial, sans-serif;
+  }
+
+  .empty-msg {
+    color: var(--muted);
+    font-style: italic;
+    text-align: center;
+    padding: 40px;
+    font-size: 13px;
+  }
+
+  /* ===== PRINT STYLE ===== */
+  @media print {
+    body { background: #fff; margin: 0; }
+    /* Sembunyikan header, semua card KECUALI #previewCard */
+    header, .card:not(#previewCard) { display: none !important; }
+    /* Di dalam previewCard, sembunyikan semua anak KECUALI .preview-wrap */
+    #previewCard > *:not(.preview-wrap) { display: none !important; }
+    /* Reset styling previewCard supaya tidak ada border/padding */
+    #previewCard {
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      background: none !important;
+      box-shadow: none !important;
+    }
+    main { margin: 0; padding: 0; max-width: none; }
+    .preview-wrap { background: #fff; padding: 0; display: block; overflow: visible; }
+    .print-area { display: block !important; }
+    .label-page {
+      box-shadow: none;
+      page-break-after: always;
+      margin: 0;
+    }
+    .label-page:last-child { page-break-after: auto; }
+    .label { border: 0.3mm dashed #999; }
+  }
+  @page {
+    size: 215mm 330mm;
+    margin: 0;
+  }
+
+  .note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    background: #fef3c7;
+    padding: 8px 12px;
+    border-radius: 5px;
+    border-left: 3px solid #f59e0b;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="https://yanuar-moga.github.io/assets/logo.jpg" alt="Logo" onerror="this.style.display='none'">
+  <div>
+    <h1>Aplikasi Label Nama Rapor</h1>
+    <p>Generate label nama siswa untuk cetak pada kertas HVS F4 (16 label per halaman)</p>
+  </div>
+</header>
+
+<main>
+  <!-- STEP 1: Load Data -->
+  <div class="card">
+    <h2>1. Muat Data dari Excel</h2>
+    <div class="row">
+      <label for="fileInput">File Excel (.xlsx):</label>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+      <button class="secondary" onclick="downloadTemplate()">Unduh Contoh Excel</button>
+    </div>
+    <div class="note">
+      Format kolom Excel: <strong>NAMA</strong> (nama siswa), <strong>NIS</strong> (nomor induk), <strong>ABSEN</strong> (nomor urut absen, opsional). Baris pertama harus berupa judul kolom.
+    </div>
+    <div class="stats" id="stats" style="display:none;">
+      <span id="statTotal">Total: 0</span>
+      <span id="statHalaman">Halaman: 0</span>
+      <span id="statTerisi">Label terisi: 0</span>
+    </div>
+  </div>
+
+  <!-- STEP 2: Preview -->
+  <div class="card" id="previewCard">
+    <h2>2. Preview Label</h2>
+    <div class="row" style="margin-bottom: 12px;">
+      <button onclick="window.print()" id="btnPrint" disabled>Cetak / Save as PDF</button>
+      <button class="secondary" onclick="downloadPDF()" id="btnPdf" disabled>Unduh PDF (jsPDF)</button>
+      <button class="secondary" onclick="clearData()">Bersihkan</button>
+    </div>
+    <div class="preview-wrap">
+      <div id="printArea" class="print-area">
+        <div class="empty-msg">Belum ada data. Silakan muat file Excel terlebih dahulu.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Info -->
+  <div class="card">
+    <h2>3. Informasi Layout</h2>
+    <div class="info-grid">
+      <div><strong>Ukuran Kertas:</strong> F4 / Folio (215mm × 330mm)</div>
+      <div><strong>Ukuran Label:</strong> 87mm × 38mm</div>
+      <div><strong>Layout:</strong> 2 kolom × 8 baris = 16 label/halaman</div>
+      <div><strong>Marginal:</strong> Atas/Bawah 13mm, Kiri/Kanan 15mm, Gap 11mm</div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // ===== KONSTANTA LAYOUT =====
+  const PAGE_W = 215, PAGE_H = 330;          // mm
+  const LABEL_W = 87, LABEL_H = 38;          // mm
+  const MARGIN_X = 15, MARGIN_Y = 13;        // mm
+  const COL_GAP = 11;                        // mm
+  const LABELS_PER_PAGE = 16;                // 2 x 8
+
+  let siswaData = []; // {nama, nis, absen}
+
+  // ===== BACA EXCEL =====
+  document.getElementById('fileInput').addEventListener('change', handleFile);
+
+  function handleFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      try {
+        const data = new Uint8Array(evt.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const json = XLSX.utils.sheet_to_json(ws, { defval: '' });
+        if (json.length === 0) {
+          alert('File Excel kosong atau tidak terbaca.');
+          return;
+        }
+        siswaData = json.map((row, i) => {
+          const nama = (row['NAMA'] || row['Nama'] || row['nama'] || '').toString().trim();
+          const nis = (row['NIS'] || row['Nis'] || row['nis'] || row['NOMOR INDUK'] || row['Nomor Induk'] || '').toString().trim();
+          const absen = (row['ABSEN'] || row['Absen'] || row['absen'] || row['NO'] || row['No'] || row['no'] || (i+1)).toString().trim();
+          return { nama, nis, absen };
+        }).filter(s => s.nama !== '');
+        renderPreview();
+      } catch (err) {
+        alert('Gagal membaca file: ' + err.message);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // ===== RENDER PREVIEW =====
+  function renderPreview() {
+    const printArea = document.getElementById('printArea');
+    printArea.innerHTML = '';
+    if (siswaData.length === 0) {
+      printArea.innerHTML = '<div class="empty-msg">Belum ada data. Silakan muat file Excel terlebih dahulu.</div>';
+      document.getElementById('btnPrint').disabled = true;
+      document.getElementById('btnPdf').disabled = true;
+      document.getElementById('stats').style.display = 'none';
+      return;
+    }
+
+    const totalHalaman = Math.ceil(siswaData.length / LABELS_PER_PAGE);
+    for (let p = 0; p < totalHalaman; p++) {
+      const page = document.createElement('div');
+      page.className = 'label-page';
+      const start = p * LABELS_PER_PAGE;
+      const end = Math.min(start + LABELS_PER_PAGE, siswaData.length);
+      for (let i = start; i < end; i++) {
+        const s = siswaData[i];
+        const label = document.createElement('div');
+        label.className = 'label';
+        label.innerHTML = `
+          <div class="nama">${escapeHtml(s.nama)}</div>
+          <div class="nis">${escapeHtml(s.nis)}</div>
+          <div class="absen">${escapeHtml(s.absen)}</div>
+        `;
+        page.appendChild(label);
+      }
+      // Isi sisa label halaman dengan kotak kosong (visual only)
+      const sisa = LABELS_PER_PAGE - (end - start);
+      for (let j = 0; j < sisa; j++) {
+        const empty = document.createElement('div');
+        empty.className = 'label';
+        empty.innerHTML = '<div style="color:#cbd5e1;font-size:10pt;">-</div>';
+        page.appendChild(empty);
+      }
+      printArea.appendChild(page);
+    }
+
+    document.getElementById('btnPrint').disabled = false;
+    document.getElementById('btnPdf').disabled = false;
+    document.getElementById('stats').style.display = 'flex';
+    document.getElementById('statTotal').textContent = 'Total siswa: ' + siswaData.length;
+    document.getElementById('statHalaman').textContent = 'Halaman: ' + totalHalaman;
+    document.getElementById('statTerisi').textContent = 'Label terisi: ' + siswaData.length;
+
+    // Auto-fit nama: kecilkan font-size jika nama lebih panjang dari lebar label
+    // agar tetap satu baris. Mulai dari 24pt, turunkan bertahap sampai muat.
+    requestAnimationFrame(() => {
+      const labels = printArea.querySelectorAll('.label');
+      labels.forEach(autoFitName);
+    });
+  }
+
+  // ===== AUTO-FIT NAMA =====
+  // Kecilkan font-size nama secara progresif sampai muat dalam lebar label
+  // (lebar label 87mm - padding kiri/kanan 4mm*2 = 79mm tersedia).
+  // Menggunakan Canvas measureText untuk pengukuran akurat (tidak terpengaruh
+  // flex layout / scrollWidth quirks).
+  const _measureCanvas = document.createElement('canvas');
+  const _measureCtx = _measureCanvas.getContext('2d');
+  const NAMA_FONT_FAMILY = "'Franklin Gothic Heavy', 'Arial Black', 'Arial Narrow', 'Helvetica', sans-serif";
+
+  function autoFitName(labelEl) {
+    const namaEl = labelEl.querySelector('.nama');
+    if (!namaEl) return;
+    const text = (namaEl.textContent || '').trim().toUpperCase();
+    if (!text) return;
+
+    const style = window.getComputedStyle(labelEl);
+    const padL = parseFloat(style.paddingLeft) || 0;
+    const padR = parseFloat(style.paddingRight) || 0;
+    // lebar tersedia dalam px (label clientWidth sudah termasuk padding, jadi kurangi)
+    const availWidthPx = labelEl.clientWidth - padL - padR - 2; // 2px safety
+
+    // Cari font-size terbesar (mulai 24pt) yang menghasilkan text width <= availWidthPx
+    let fontSize = 24; // pt
+    for (let fs = 24; fs >= 7; fs -= 0.5) {
+      const pxSize = fs * 96 / 72; // 1pt = 1.333px (96 DPI)
+      _measureCtx.font = `900 ${pxSize}px ${NAMA_FONT_FAMILY}`;
+      const textWidth = _measureCtx.measureText(text).width;
+      if (textWidth <= availWidthPx) {
+        fontSize = fs;
+        break;
+      }
+      fontSize = fs; // fallback terkecil jika loop selesai tanpa break
+    }
+    namaEl.style.fontSize = fontSize + 'pt';
+  }
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function clearData() {
+    siswaData = [];
+    document.getElementById('fileInput').value = '';
+    renderPreview();
+  }
+
+  // ===== UNDUH PDF VIA JSPDF =====
+  function downloadPDF() {
+    if (siswaData.length === 0) return;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: [PAGE_W, PAGE_H], orientation: 'portrait' });
+
+    const totalHalaman = Math.ceil(siswaData.length / LABELS_PER_PAGE);
+    for (let p = 0; p < totalHalaman; p++) {
+      if (p > 0) doc.addPage([PAGE_W, PAGE_H], 'portrait');
+      const start = p * LABELS_PER_PAGE;
+      const end = Math.min(start + LABELS_PER_PAGE, siswaData.length);
+      for (let i = start; i < end; i++) {
+        const s = siswaData[i];
+        const idxInPage = i - start;
+        const col = idxInPage % 2;
+        const row = Math.floor(idxInPage / 2);
+        const x = MARGIN_X + col * (LABEL_W + COL_GAP);
+        const y = MARGIN_Y + row * LABEL_H;
+
+        // Border label (garis potong tipis)
+        doc.setDrawColor(180);
+        doc.setLineWidth(0.2);
+        doc.roundedRect(x, y, LABEL_W, LABEL_H, 1, 1);
+
+        // Nama (uppercase, bold, center) - font 24pt, auto-shrink agar 1 baris
+        // jsPDF tidak punya Franklin Gothic Heavy built-in; gunakan helvetica bold
+        // sebagai approximasi terdekat (font tebal yang tersedia).
+        doc.setFont('helvetica', 'bold');
+        let namaUp = (s.nama || '').toUpperCase();
+        const maxTextWidth = LABEL_W - 8; // mm, dikurangi padding
+        let fontSizeNama = 24;
+        doc.setFontSize(fontSizeNama);
+        // Auto-shrink sampai muat dalam lebar label
+        while (fontSizeNama > 8 && doc.getTextWidth(namaUp) > maxTextWidth) {
+          fontSizeNama -= 0.5;
+          doc.setFontSize(fontSizeNama);
+        }
+        doc.setTextColor(0, 0, 0);
+        doc.text(namaUp, x + LABEL_W / 2, y + LABEL_H / 2 - 2, { align: 'center' });
+
+        // NIS (center, di bawah nama) - font 16pt
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(16);
+        doc.setTextColor(0, 0, 0);
+        doc.text(String(s.nis || ''), x + LABEL_W / 2, y + LABEL_H / 2 + 7, { align: 'center' });
+
+        // Nomor absen (kanan bawah, kecil, abu-abu)
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(156, 163, 175); // abu-abu #9ca3af
+        doc.text(String(s.absen || ''), x + LABEL_W - 4, y + LABEL_H - 2.5, { align: 'right' });
+      }
+    }
+
+    doc.save('label-nama-rapor.pdf');
+  }
+
+  // ===== UNDUH CONTOH EXCEL =====
+  function downloadTemplate() {
+    const data = [
+      { NAMA: 'ZIDNI AL CHUSNA', NIS: '12594', ABSEN: '1' },
+      { NAMA: 'AHMAD FAUZAN', NIS: '12601', ABSEN: '2' },
+      { NAMA: 'SITI KHODIJAH', NIS: '12608', ABSEN: '3' },
+      { NAMA: 'MUHAMMAD RIZKI', NIS: '12615', ABSEN: '4' },
+      { NAMA: 'FATIMAH AZ-ZAHRA', NIS: '12622', ABSEN: '5' },
+      { NAMA: 'ABDULLAH IBNU SINAI', NIS: '12639', ABSEN: '6' },
+      { NAMA: 'AISYAH NUR HIDAYAH', NIS: '12646', ABSEN: '7' },
+      { NAMA: 'UMAR FARUQ', NIS: '12653', ABSEN: '8' },
+      { NAMA: 'KHADIJATUL KUBRA', NIS: '12660', ABSEN: '9' },
+      { NAMA: 'ALI BIN ABI THALIB', NIS: '12677', ABSEN: '10' },
+      { NAMA: 'HAFSAH PUTRI UTAMI', NIS: '12684', ABSEN: '11' },
+      { NAMA: 'HASAN AL-BASHRI', NIS: '12691', ABSEN: '12' },
+      { NAMA: 'ZAINAB BINTI ALI', NIS: '12708', ABSEN: '13' },
+      { NAMA: 'BILAL BIN RABAH', NIS: '12715', ABSEN: '14' },
+      { NAMA: 'SUMAYYAH UMMU AYMAN', NIS: '12722', ABSEN: '15' },
+      { NAMA: 'ANAS BIN MALIK', NIS: '12739', ABSEN: '16' },
+      { NAMA: 'MARIYA AL-QIBTIYYA', NIS: '12746', ABSEN: '17' },
+      { NAMA: 'SALMAN AL-FARISI', NIS: '12753', ABSEN: '18' },
+    ];
+    const ws = XLSX.utils.json_to_sheet(data);
+    ws['!cols'] = [{ wch: 28 }, { wch: 12 }, { wch: 8 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Data Siswa');
+    XLSX.writeFile(wb, 'contoh-data-siswa.xlsx');
+  }
+</script>
+
+</body>
+</html>
